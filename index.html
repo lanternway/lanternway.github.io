@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LANTERNWAY — Everyone knows the way in</title>
+<meta name="description" content="LANTERNWAY is a dark first-person maze adventure for Android. Seven rings, seven hearts, one way out. Free download.">
+<meta property="og:title" content="LANTERNWAY">
+<meta property="og:description" content="Everyone knows the way in. No one knows the way out. A dark first-person maze for Android.">
+<meta property="og:image" content="assets/og.jpg">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0b0d10">
+<link rel="icon" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/icon_192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0b0d10;
+    --ink-2: #12151a;
+    --ink-3: #1a1e25;
+    --line: rgba(242, 184, 75, 0.18);
+    --amber: #f2b84b;
+    --amber-deep: #b98235;
+    --parchment: #ece3cb;
+    --muted: #a39b8b;
+    --heart: #b866ff;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--ink);
+    color: var(--parchment);
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  img, video { max-width: 100%; display: block; }
+  a { color: var(--amber); text-decoration: none; }
+  .wrap { width: min(1160px, 100% - 32px); margin-inline: auto; }
+  .eyebrow {
+    font-family: Cinzel, serif;
+    letter-spacing: 0.32em;
+    font-size: 13px;
+    color: var(--amber);
+    text-transform: uppercase;
+    margin: 0 0 10px;
+  }
+  h1, h2, h3 { font-family: Cinzel, serif; font-weight: 700; line-height: 1.15; margin: 0; }
+  h2 { font-size: clamp(28px, 4vw, 42px); letter-spacing: 0.04em; }
+  section { padding: clamp(64px, 9vw, 110px) 0; }
+
+  /* nav */
+  nav {
+    position: fixed; inset: 0 0 auto 0; z-index: 20;
+    background: linear-gradient(to bottom, rgba(11,13,16,0.92), rgba(11,13,16,0));
+    transition: background 0.3s;
+  }
+  nav.solid { background: rgba(11,13,16,0.94); border-bottom: 1px solid var(--line); backdrop-filter: blur(8px); }
+  nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .brand { font-family: Cinzel, serif; font-weight: 700; letter-spacing: 0.22em; color: var(--parchment); font-size: 18px; display: flex; gap: 10px; align-items: center; }
+  .brand img { width: 30px; height: 30px; border-radius: 7px; }
+  nav ul { list-style: none; display: flex; gap: 26px; margin: 0; padding: 0; }
+  nav ul a { color: var(--parchment); opacity: 0.78; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; }
+  nav ul a:hover { opacity: 1; color: var(--amber); }
+  @media (max-width: 760px) { nav ul { display: none; } }
+
+  /* buttons */
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 15px 26px; border-radius: 999px;
+    font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; font-size: 14px;
+    border: 1px solid var(--amber); color: var(--parchment);
+    transition: transform 0.15s, background 0.2s, box-shadow 0.2s;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn.primary { background: var(--amber); color: #1b1206; box-shadow: 0 10px 40px rgba(242,184,75,0.28); }
+  .btn.primary:hover { box-shadow: 0 14px 54px rgba(242,184,75,0.42); }
+  .btn svg { width: 18px; height: 18px; }
+
+  /* hero */
+  .hero {
+    min-height: 100svh; position: relative; display: flex; align-items: flex-end;
+    background: url("assets/hero.jpg") center 30% / cover no-repeat;
+    padding: 0 0 clamp(40px, 8vh, 90px);
+  }
+  .hero::before {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(to top, var(--ink) 4%, rgba(11,13,16,0.55) 38%, rgba(11,13,16,0.15) 70%, rgba(11,13,16,0.5));
+  }
+  .hero .wrap { position: relative; }
+  .hero .tag { font-family: Cinzel, serif; font-size: clamp(22px, 3.2vw, 34px); max-width: 640px; line-height: 1.3; margin: 0 0 14px; color: var(--parchment); text-shadow: 0 2px 24px rgba(0,0,0,0.6); }
+  .hero p.sub { max-width: 560px; color: #d7ccb2; margin: 0 0 28px; }
+  .hero .actions { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+  .meta { margin-top: 18px; color: var(--muted); font-size: 13px; letter-spacing: 0.06em; }
+  .meta b { color: var(--parchment); font-weight: 500; }
+
+  /* trailer */
+  .trailer video { width: 100%; border-radius: var(--radius); border: 1px solid var(--line); background: #000; box-shadow: 0 30px 80px rgba(0,0,0,0.6); }
+  .center { text-align: center; }
+  .center p.lead { max-width: 620px; margin: 14px auto 36px; color: var(--muted); }
+
+  /* features */
+  .features { background: var(--ink-2); border-block: 1px solid var(--line); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; margin-top: 40px; }
+  .card { background: var(--ink-3); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
+  .card svg { width: 30px; height: 30px; color: var(--amber); margin-bottom: 14px; }
+  .card h3 { font-size: 18px; letter-spacing: 0.06em; margin-bottom: 8px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+
+  /* rings */
+  .rings { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; margin-top: 40px; }
+  .ring { position: relative; border-radius: var(--radius); overflow: hidden; aspect-ratio: 16 / 10; border: 1px solid var(--line); }
+  .ring img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s; }
+  .ring:hover img { transform: scale(1.06); }
+  .ring .cap { position: absolute; inset: auto 0 0 0; padding: 18px 18px 16px; background: linear-gradient(to top, rgba(11,13,16,0.95), rgba(11,13,16,0)); }
+  .ring .num { font-family: Cinzel, serif; color: var(--amber); font-size: 12px; letter-spacing: 0.3em; }
+  .ring h3 { font-size: 22px; letter-spacing: 0.14em; margin: 2px 0 4px; }
+  .ring p { margin: 0; font-size: 14px; color: #cdbf9f; }
+
+  /* hearts */
+  .hearts { background: radial-gradient(ellipse at 70% 50%, rgba(184,102,255,0.16), transparent 60%), var(--ink-2); border-block: 1px solid rgba(184,102,255,0.2); }
+  .split { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(24px, 5vw, 60px); align-items: center; }
+  .split img { border-radius: var(--radius); border: 1px solid rgba(184,102,255,0.3); box-shadow: 0 0 80px rgba(184,102,255,0.18); }
+  .hearts .eyebrow { color: var(--heart); }
+  .hearts p { color: #cfc4dd; }
+  .dots { display: flex; gap: 10px; margin-top: 18px; }
+  .dots span { width: 14px; height: 14px; border-radius: 50%; background: var(--heart); box-shadow: 0 0 14px var(--heart); opacity: 0.9; }
+  @media (max-width: 860px) { .split { grid-template-columns: 1fr; } }
+
+  /* screenshots */
+  .shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-top: 40px; }
+  .shots button { padding: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; cursor: zoom-in; background: none; }
+  .shots img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; transition: opacity 0.2s; }
+  .shots button:hover img { opacity: 0.85; }
+  .lightbox { position: fixed; inset: 0; z-index: 50; background: rgba(5,6,8,0.94); display: none; align-items: center; justify-content: center; padding: 16px; cursor: zoom-out; }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-height: 92vh; border-radius: 10px; }
+
+  /* download */
+  .download .box { background: linear-gradient(160deg, var(--ink-3), var(--ink-2)); border: 1px solid var(--line); border-radius: 22px; padding: clamp(28px, 5vw, 56px); display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 5vw, 56px); }
+  .download h2 { margin-bottom: 12px; }
+  .download .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 20px; margin: 22px 0 28px; font-size: 14px; color: var(--muted); }
+  .download .facts b { display: block; color: var(--parchment); font-weight: 600; font-size: 15px; }
+  ol.steps { margin: 0; padding: 0; list-style: none; counter-reset: s; }
+  ol.steps li { counter-increment: s; position: relative; padding: 0 0 18px 48px; color: #d7ccb2; }
+  ol.steps li::before { content: counter(s); position: absolute; left: 0; top: -2px; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: rgba(242,184,75,0.12); border: 1px solid var(--line); color: var(--amber); font-weight: 600; font-size: 14px; }
+  .note { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  @media (max-width: 860px) { .download .box { grid-template-columns: 1fr; } }
+
+  footer { border-top: 1px solid var(--line); padding: 40px 0 56px; color: var(--muted); font-size: 14px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 16px 32px; justify-content: space-between; align-items: center; }
+  footer .made { font-family: Cinzel, serif; letter-spacing: 0.28em; color: var(--amber); font-size: 13px; }
+  footer ul { list-style: none; display: flex; gap: 22px; padding: 0; margin: 0; }
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="assets/icon_192.png" alt="">LANTERNWAY</a>
+    <ul>
+      <li><a href="#trailer">Trailer</a></li>
+      <li><a href="#rings">The Rings</a></li>
+      <li><a href="#screens">Screens</a></li>
+      <li><a href="#download">Download</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <p class="eyebrow">A game by Ojas Interactive</p>
+    <p class="tag">Everyone knows the way in.<br>No one knows the way out.</p>
+    <p class="sub">A dark first-person maze adventure. You are a rescue operator lost inside the Chakravyuh — a living labyrinth of seven rings, each bigger and more tangled than the last.</p>
+    <div class="actions">
+      <a class="btn primary download-link" href="#download">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>
+        Download for Android
+      </a>
+      <a class="btn" href="#trailer">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        Watch trailer
+      </a>
+    </div>
+    <p class="meta"><b>Free</b> · Android 10+ · Offline · No account needed</p>
+  </div>
+</header>
+
+<section class="trailer" id="trailer">
+  <div class="wrap center">
+    <p class="eyebrow">Trailer</p>
+    <h2>The Heart of the Ring</h2>
+    <p class="lead">At the end of every few rings, something waits on a small stone stage. Something that glows like it is alive.</p>
+    <video controls preload="metadata" playsinline poster="assets/trailer_poster.jpg">
+      <source src="assets/trailer_1080.mp4" type="video/mp4">
+    </video>
+  </div>
+</section>
+
+<section class="features">
+  <div class="wrap">
+    <p class="eyebrow">How you survive</p>
+    <h2>Find the way out</h2>
+    <div class="grid">
+      <div class="card">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>
+        <h3>Paper map</h3>
+        <p>A hand-drawn map of every ring. It won’t tell you where you are — light a flare for that.</p>
+      </div>
+      <div class="card">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>
+        <h3>Working compass</h3>
+        <p>The needle stays ahead, the dial turns with you. North always points to the exit.</p>
+      </div>
+      <div class="card">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v3h4V3M8 6h8l1 4v8a3 3 0 01-3 3h-4a3 3 0 01-3-3v-8z"/><path d="M12 11v4"/></svg>
+        <h3>Lantern & one flare</h3>
+        <p>Your light against the dark. The flare shows you where you are — use it well.</p>
+      </div>
+      <div class="card">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V10h4v11M10 21V6h4v15M15 21v-8h4v8"/></svg>
+        <h3>Mazes that grow</h3>
+        <p>Every level is bigger: multiple floors, stairs, locked gates and keys. Levels never run out.</p>
+      </div>
+      <div class="card">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 21c1-4 4-6 7-6s6 2 7 6"/></svg>
+        <h3>The Vyuh-bandh</h3>
+        <p>You are not alone in the walls. Listen for footsteps and stay out of reach.</p>
+      </div>
+      <div class="card">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="12" rx="4"/><path d="M8 11v4M6 13h4M15 12h.01M18 14h.01"/></svg>
+        <h3>Touch or controller</h3>
+        <p>Made for phones, playable with a game controller. Fully offline, progress saves at every exit.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="rings">
+  <div class="wrap">
+    <p class="eyebrow">The Chakravyuh</p>
+    <h2>Seven rings. One way out.</h2>
+    <div class="rings">
+      <div class="ring"><img src="assets/rings/ring_02.jpg" alt="Vana" loading="lazy"><div class="cap"><span class="num">RING II</span><h3>VANA</h3><p>The first rescue team walked in here. They are still walking.</p></div></div>
+      <div class="ring"><img src="assets/rings/ring_03.jpg" alt="Agni" loading="lazy"><div class="cap"><span class="num">RING III</span><h3>AGNI</h3><p>A ring of fire. Someone carved these walls on purpose.</p></div></div>
+      <div class="ring"><img src="assets/rings/ring_04.jpg" alt="Prayogshala" loading="lazy"><div class="cap"><span class="num">RING IV</span><h3>PRAYOGSHALA</h3><p>1984. Project Vyuh. They always knew.</p></div></div>
+      <div class="ring"><img src="assets/rings/ring_05.jpg" alt="Hima" loading="lazy"><div class="cap"><span class="num">RING V</span><h3>HIMA</h3><p>The ice keeps every voice. One of them calls you Papa.</p></div></div>
+      <div class="ring"><img src="assets/rings/ring_06.jpg" alt="Vat" loading="lazy"><div class="cap"><span class="num">RING VI</span><h3>VAT</h3><p>Under the old banyan, the maze has no power.</p></div></div>
+      <div class="ring"><img src="assets/rings/ring_07.jpg" alt="Garbh" loading="lazy"><div class="cap"><span class="num">RING VII</span><h3>GARBH</h3><p>The heart of the Chakravyuh.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="hearts">
+  <div class="wrap split">
+    <img src="assets/shots/05_cutscene_reach.jpg" alt="Reaching for the heart" loading="lazy">
+    <div>
+      <p class="eyebrow">Seven hearts</p>
+      <h2>Something glows at the exit.</h2>
+      <p>Seven hearts lie hidden at the exits of the Chakravyuh. Walk close, hold out your hand — and find out what it wants from you.</p>
+      <div class="dots"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    </div>
+  </div>
+</section>
+
+<section id="screens">
+  <div class="wrap">
+    <p class="eyebrow">Screenshots</p>
+    <h2>Inside the walls</h2>
+    <div class="shots" id="shots">
+      <button><img src="assets/shots/01_menu.jpg" alt="Main menu" loading="lazy"></button>
+      <button><img src="assets/shots/02_cutscene.jpg" alt="The heart in hand" loading="lazy"></button>
+      <button><img src="assets/shots/03_vana.jpg" alt="Vana maze" loading="lazy"></button>
+      <button><img src="assets/shots/04_agni.jpg" alt="Agni maze" loading="lazy"></button>
+      <button><img src="assets/shots/06_forest.jpg" alt="Vat forest maze" loading="lazy"></button>
+      <button><img src="assets/shots/07_ward.jpg" alt="Garbh ward" loading="lazy"></button>
+      <button><img src="assets/shots/08_gates.jpg" alt="Hima ice maze" loading="lazy"></button>
+      <button><img src="assets/shots/05_cutscene_reach.jpg" alt="Reaching for the heart" loading="lazy"></button>
+    </div>
+  </div>
+</section>
+
+<section class="download" id="download">
+  <div class="wrap">
+    <div class="box">
+      <div>
+        <p class="eyebrow">Download</p>
+        <h2>Get LANTERNWAY</h2>
+        <p style="color: var(--muted); margin: 0;">Free for Android. No account, no sign-up — just download and play.</p>
+        <div class="facts">
+          <div><b>Version</b><span id="ver">1.0.0</span></div>
+          <div><b>Size</b>about 145 MB</div>
+          <div><b>Requires</b>Android 10 or newer</div>
+          <div><b>Internet</b>Not needed to play</div>
+        </div>
+        <a class="btn primary download-link" id="apk" href="#">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>
+          Download APK
+        </a>
+        <p class="note">Coming soon to Google Play.</p>
+      </div>
+      <div>
+        <h3 style="font-size: 18px; letter-spacing: 0.08em; margin: 6px 0 20px;">How to install</h3>
+        <ol class="steps">
+          <li>Tap <b>Download APK</b> on your Android phone.</li>
+          <li>Open the downloaded file <b>LANTERNWAY.apk</b>.</li>
+          <li>If Android asks, allow <b>“Install unknown apps”</b> for your browser.</li>
+          <li>Tap <b>Install</b>, then open LANTERNWAY.</li>
+        </ol>
+        <p class="note">Already have an older version? Install over it — your progress stays.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <div class="made">MADE BY AYHAHSAN</div>
+      <div>© Ojas Interactive</div>
+    </div>
+    <ul>
+      <li><a href="privacy.html">Privacy Policy</a></li>
+      <li><a href="credits.html">Credits</a></li>
+    </ul>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox"><img alt=""></div>
+
+<script>
+  // Download: hamesha latest GitHub release ki APK (kisi GitHub account ki zarurat nahi)
+  const OWNER = "lanternway";
+  const REPO = "lanternway.github.io";
+  const APK = `https://github.com/${OWNER}/${REPO}/releases/latest/download/LANTERNWAY.apk`;
+  document.getElementById("apk").href = APK;
+
+  const nav = document.getElementById("nav");
+  const onScroll = () => nav.classList.toggle("solid", window.scrollY > 40);
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  const box = document.getElementById("lightbox");
+  document.querySelectorAll("#shots button").forEach(b => b.addEventListener("click", () => {
+    box.querySelector("img").src = b.querySelector("img").src;
+    box.classList.add("open");
+  }));
+  box.addEventListener("click", () => box.classList.remove("open"));
+  document.addEventListener("keydown", e => { if (e.key === "Escape") box.classList.remove("open"); });
+</script>
+</body>
+</html>
